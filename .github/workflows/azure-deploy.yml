@@ -9,7 +9,7 @@ on:
 env:
   REGISTRY: tradenxtregistry.azurecr.io
   IMAGE_NAME: tradenxt-login
-  AZURE_WEBAPP_NAME: tradenxt-server-tradenxt-login
+  AZURE_WEBAPP_NAME: tradenxt-server-login
 
 jobs:
   build-and-deploy:
@@ -31,8 +31,9 @@ jobs:
         docker build --no-cache \
           --build-arg VITE_API_BASE_URL=https://tradenxt-server.azurewebsites.net \
           --build-arg VITE_WEB_URL=https://tradenxt-server-tradenxt-web.azurewebsites.net \
-          --build-arg VITE_VENDOR_URL=https://tradenxt-server-tradenxt-vendor.azurewebsites.net \
+          --build-arg VITE_VENDOR_URL=https://tradenxt-server-vendor.azurewebsites.net \
           --build-arg VITE_DASHBOARD_URL=https://tradenxt-server-tradenxt-dashboard.azurewebsites.net \
+          --build-arg VITE_LOGIN_URL=https://tradenxt-server-login.azurewebsites.net \
           -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }} .
         docker tag ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }} ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
         docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}

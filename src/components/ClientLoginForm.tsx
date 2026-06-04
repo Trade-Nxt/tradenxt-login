@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const API_BASE = import.meta.env.DEV ? '' : import.meta.env.VITE_API_BASE_URL
+const API_BASE = import.meta.env.VITE_API_BASE_URL || ''
 const WEB_URL  = import.meta.env.VITE_WEB_URL || 'http://localhost:5173'
 
 export default function ClientLoginForm() {

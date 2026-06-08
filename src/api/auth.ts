@@ -36,11 +36,20 @@ export interface VerifiedUser {
   isActive: boolean
 }
 
-export async function loginUser(email: string, password: string, loginType?: string): Promise<LoginResponse> {
+export async function loginUser(identifier: string, password: string, loginType?: string): Promise<LoginResponse> {
+  // If identifier doesn't contain @, send as username (vendor login)
+  const body: Record<string, string> = { password };
+  if (identifier.includes('@')) {
+    body.email = identifier;
+  } else {
+    body.username = identifier;
+  }
+  if (loginType) body.loginType = loginType;
+
   const res = await fetch(`${API_BASE}/api/v1/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password, loginType }),
+    body: JSON.stringify(body),
   })
   const data = await res.json()
   if (!res.ok) {

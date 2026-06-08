@@ -3,7 +3,7 @@ import { loginUser } from '../api/auth'
 import { redirectAfterLogin } from '../utils/redirect'
 
 export default function VendorLoginForm() {
-  const [email, setEmail]       = useState('')
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError]       = useState('')
   const [loading, setLoading]   = useState(false)
@@ -13,7 +13,7 @@ export default function VendorLoginForm() {
     setError('')
     setLoading(true)
     try {
-      const res = await loginUser(email, password)
+      const res = await loginUser(username, password, 'vendor')
 
       // Guard: only vendor role is allowed through this form
       if (res.user.role !== 'vendor') {
@@ -33,12 +33,12 @@ export default function VendorLoginForm() {
   return (
     <form onSubmit={handleSubmit} style={styles.form}>
       <div style={styles.field}>
-        <label style={styles.label}>Email Address</label>
+        <label style={styles.label}>Username</label>
         <input
-          type="email"
-          value={email}
-          onChange={e => setEmail(e.target.value)}
-          placeholder="vendor@company.com"
+          type="text"
+          value={username}
+          onChange={e => setUsername(e.target.value)}
+          placeholder="e.g. clientname-ven0001"
           required
           style={styles.input}
           onFocus={e => Object.assign(e.target.style, styles.inputFocus)}

@@ -3,9 +3,7 @@ node_modules/
 
 # Environment files
 .env
-.env.development
-.env.local
-.env.production
+.env.localdev
 
 # Build output
 dist/

@@ -79,20 +79,20 @@ export default function ClientLoginForm() {
   return (
     <form onSubmit={handleSubmit}>
       <style>{`
-        .client-form { display: flex; flex-direction: column; gap: 16px; }
+        .client-form { display: flex; flex-direction: column; gap: 13px; }
         .client-subtitle {
-          font-size: 14px;
+          font-size: 12px;
           color: #535862;
           text-align: center;
           margin: 0;
         }
         .client-field { display: flex; flex-direction: column; gap: 6px; }
-        .client-label { font-size: 13px; font-weight: 600; color: #374151; }
+        .client-label { font-size: 11px; font-weight: 600; color: #374151; }
         .client-input {
-          padding: 12px 14px;
+          padding: 10px 12px;
           border-radius: 10px;
           border: 1.5px solid #e2e8f0;
-          font-size: 14px;
+          font-size: 12px;
           color: #1e293b;
           outline: none;
           transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -118,14 +118,14 @@ export default function ClientLoginForm() {
           75% { transform: translateX(5px); }
         }
         .client-btn {
-          padding: 14px;
+          padding: 11px;
           border-radius: 10px;
           border: none;
           cursor: pointer;
           background: linear-gradient(135deg, #3b82f6 0%, #2563eb 50%, #1d4ed8 100%);
           color: #fff;
           font-weight: 700;
-          font-size: 15px;
+          font-size: 13px;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -154,15 +154,15 @@ export default function ClientLoginForm() {
           gap: 8px;
         }
         .client-divider-line { flex: 1; height: 1px; background: #e4e4e4; }
-        .client-divider-text { font-size: 12px; font-weight: 500; color: #9e9e9e; }
+        .client-divider-text { font-size: 10px; font-weight: 500; color: #9e9e9e; }
         .client-switch-btn {
-          padding: 12px;
+          padding: 10px;
           border-radius: 10px;
           border: 1.5px solid #e5e7eb;
           background: #fff;
           color: #414651;
           font-weight: 500;
-          font-size: 14px;
+          font-size: 12px;
           cursor: pointer;
           transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
           width: 100%;

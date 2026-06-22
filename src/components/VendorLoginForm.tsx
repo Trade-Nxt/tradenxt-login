@@ -33,14 +33,14 @@ export default function VendorLoginForm() {
   return (
     <form onSubmit={handleSubmit}>
       <style>{`
-        .vendor-form { display: flex; flex-direction: column; gap: 18px; }
+        .vendor-form { display: flex; flex-direction: column; gap: 14px; }
         .vendor-field { display: flex; flex-direction: column; gap: 6px; }
-        .vendor-label { font-size: 13px; font-weight: 600; color: #374151; }
+        .vendor-label { font-size: 11px; font-weight: 600; color: #374151; }
         .vendor-input {
-          padding: 12px 14px;
+          padding: 10px 12px;
           border-radius: 10px;
           border: 1.5px solid #e2e8f0;
-          font-size: 14px;
+          font-size: 12px;
           color: #1e293b;
           outline: none;
           transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -66,14 +66,14 @@ export default function VendorLoginForm() {
           75% { transform: translateX(5px); }
         }
         .vendor-btn {
-          padding: 14px;
+          padding: 11px;
           border-radius: 10px;
           border: none;
           cursor: pointer;
           background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%);
           color: #000;
           font-weight: 700;
-          font-size: 15px;
+          font-size: 13px;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -97,7 +97,7 @@ export default function VendorLoginForm() {
           display: inline-block;
         }
         .vendor-hint {
-          font-size: 13px;
+          font-size: 11px;
           color: #6b7280;
           text-align: center;
           margin: 0;

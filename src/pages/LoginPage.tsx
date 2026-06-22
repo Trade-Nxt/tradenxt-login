@@ -136,7 +136,7 @@ export default function LoginPage() {
 
         .login-container {
           width: 100%;
-          max-width: 440px;
+          max-width: 380px;
           display: flex;
           flex-direction: column;
           align-items: center;
@@ -147,7 +147,7 @@ export default function LoginPage() {
 
         .login-header {
           text-align: center;
-          margin-bottom: 28px;
+          margin-bottom: 22px;
         }
 
         .logo-wrap {
@@ -157,7 +157,7 @@ export default function LoginPage() {
           margin-bottom: 14px;
           background: #000;
           border-radius: 16px;
-          padding: 12px 24px;
+          padding: 15px 30px;
           box-shadow: 0 8px 32px rgba(0,0,0,0.3);
           transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
@@ -167,21 +167,30 @@ export default function LoginPage() {
         }
 
         .login-title {
-          font-size: 28px;
+          font-size: 23px;
           font-weight: 700;
-          margin: 0 0 8px;
+          margin: 0 0 6px;
           transition: color 1s cubic-bezier(0.4, 0, 0.2, 1);
         }
         .is-vendor .login-title { color: #000; }
         .is-client .login-title { color: #fff; }
 
         .login-subtitle {
-          font-size: 14px;
+          font-size: 12px;
           margin: 0;
           transition: color 1s cubic-bezier(0.4, 0, 0.2, 1);
         }
         .is-vendor .login-subtitle { color: rgba(0,0,0,0.7); }
         .is-client .login-subtitle { color: rgba(255,255,255,0.8); }
+
+        .login-initiative {
+          font-size: 13px;
+          font-weight: 400;
+          margin: 4px 0 6px;
+          transition: color 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .is-vendor .login-initiative { color: rgba(0,0,0,0.7); }
+        .is-client .login-initiative { color: rgba(255,255,255,0.8); }
 
         .login-card {
           background: rgba(255, 255, 255, 0.97);
@@ -221,10 +230,10 @@ export default function LoginPage() {
 
         .tab-btn {
           flex: 1;
-          padding: 16px;
+          padding: 13px;
           border: none;
           background: transparent;
-          font-size: 14px;
+          font-size: 12px;
           font-weight: 600;
           color: #9ca3af;
           cursor: pointer;
@@ -237,7 +246,7 @@ export default function LoginPage() {
         .is-client .tab-btn.active { color: #2563eb; }
 
         .form-wrap {
-          padding: 32px 28px;
+          padding: 24px 22px;
           overflow: hidden;
           transition: height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
         }
@@ -255,8 +264,8 @@ export default function LoginPage() {
         }
 
         .login-footer {
-          margin-top: 24px;
-          font-size: 12px;
+          margin-top: 18px;
+          font-size: 11px;
           text-align: center;
           transition: color 1s cubic-bezier(0.4, 0, 0.2, 1);
         }
@@ -286,9 +295,10 @@ export default function LoginPage() {
           {/* Logo and Header */}
           <div className="login-header">
             <div className="logo-wrap">
-              <img src={tradenxtLogo} alt="TradeNXT" style={{ height: 40, width: 'auto' }} />
+              <img src={tradenxtLogo} alt="TradeNXT ™" style={{ height: 50, width: 'auto' }} />
             </div>
-            <h1 className="login-title">Welcome to TradeNXT</h1>
+            <h1 className="login-title">Welcome to TradeNXT ™</h1>
+            <p className="login-initiative">A ProcurAI Technologies' Initiative</p>
             <p className="login-subtitle">B2B Procurement Platform — Sign in to continue</p>
           </div>
 
@@ -326,7 +336,7 @@ export default function LoginPage() {
           </div>
 
           {/* Footer */}
-          <p className="login-footer">© {new Date().getFullYear()} TradeNXT. All rights reserved.</p>
+          <p className="login-footer">© {new Date().getFullYear()} ProcurAI Technologies Pvt. Ltd. All rights reserved.</p>
         </div>
       </div>
     </>

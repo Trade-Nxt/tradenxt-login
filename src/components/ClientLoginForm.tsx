@@ -1,32 +1,43 @@
 import { useState } from 'react'
+import { redirectAfterLogin } from '../utils/redirect'
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || ''
-const WEB_URL  = import.meta.env.VITE_WEB_URL || 'http://localhost:5173'
 
-export default function ClientLoginForm() {
+interface Props {
+  loginType: 'branch' | 'central'
+  onLoginTypeChange: (type: 'branch' | 'central') => void
+  accent: string
+  accentDark: string
+}
+
+export default function ClientLoginForm({ loginType, accent, accentDark }: Props) {
   const [email, setEmail]       = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError]       = useState('')
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({})
   const [loading, setLoading]   = useState(false)
-  const [loginType, setLoginType] = useState<'branch' | 'central'>('branch')
+
+  const accentLight = accent === '#a855f7' ? 'rgba(168,85,247,0.09)' : 'rgba(37,99,235,0.08)'
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+    const errs: { email?: string; password?: string } = {}
+    if (!email.trim()) errs.email = 'Email address is required'
+    if (!password)     errs.password = 'Password is required'
+    if (Object.keys(errs).length) { setFieldErrors(errs); return }
+    setFieldErrors({})
     setLoading(true)
 
     try {
-      const res = await fetch(`${API_BASE}/auth/login`, {
+      const res = await fetch(`${API_BASE}/api/v1/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, loginType }),
       })
       const data = await res.json()
-
-      if (!res.ok) {
-        throw new Error(data.message || data.error || 'Login failed')
-      }
+      if (!res.ok) throw new Error(data.message || data.error || 'Login failed')
 
       const user  = data.user
       const token = data.accessToken || data.token
@@ -45,22 +56,7 @@ export default function ClientLoginForm() {
         byvEnabled:        user.byvEnabled        || false,
       }
 
-      const authState = {
-        state: {
-          user:            authUser,
-          token:           token,
-          isAuthenticated: true,
-        },
-        version: 0,
-      }
-
-      localStorage.setItem('auth-storage', JSON.stringify(authState))
-      localStorage.setItem('authToken', token)
-      localStorage.setItem('user', JSON.stringify(authUser))
-
-      const params = new URLSearchParams({ token, role: authUser.role })
-      params.set('user', btoa(JSON.stringify(authUser)))
-      window.location.href = `${WEB_URL}/home?${params.toString()}`
+      redirectAfterLogin(user.role, token, authUser)
 
     } catch (err: any) {
       setError(err.message || 'Login failed. Please check your credentials.')
@@ -69,191 +65,159 @@ export default function ClientLoginForm() {
     }
   }
 
-  const switchType = () => {
-    setLoginType(prev => prev === 'branch' ? 'central' : 'branch')
-    setEmail('')
-    setPassword('')
-    setError('')
-  }
-
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit} noValidate>
       <style>{`
-        .client-form { display: flex; flex-direction: column; gap: 13px; }
-        .client-subtitle {
-          font-size: 12px;
-          color: #535862;
-          text-align: center;
-          margin: 0;
-        }
-        .client-field { display: flex; flex-direction: column; gap: 6px; }
-        .client-label { font-size: 11px; font-weight: 600; color: #374151; }
-        .client-input {
-          padding: 10px 12px;
+        .cf-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+        .cf-label { font-size: 11px; font-weight: 600; color: #374151; letter-spacing: 0.3px; }
+        .cf-input {
+          width: 100%;
+          padding: 11px 14px;
           border-radius: 10px;
           border: 1.5px solid #e2e8f0;
-          font-size: 12px;
-          color: #1e293b;
+          font-size: 13px;
+          color: #0f172a;
           outline: none;
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-          background: #f9fafb;
+          background: #f8fafc;
+          transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+          font-family: inherit;
         }
-        .client-input:focus {
-          border-color: #2563eb;
-          background: #fff;
-          box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        .cf-input:focus { background: #fff; }
+        .cf-input-wrap { position: relative; }
+        .cf-input-pw { padding-right: 44px; }
+        .cf-eye {
+          position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+          background: none; border: none; cursor: pointer; padding: 0; color: #94a3b8;
+          display: flex; align-items: center;
+          transition: color 0.2s;
         }
-        .client-error {
-          padding: 10px 14px;
-          border-radius: 10px;
-          background: #fef2f2;
-          border: 1px solid #fecaca;
-          color: #dc2626;
-          font-size: 13px;
-          animation: shake 0.4s ease-in-out;
+        .cf-eye:hover { color: #64748b; }
+        .cf-field-err { font-size: 11px; color: #dc2626; display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+        .cf-error {
+          padding: 11px 14px; border-radius: 10px;
+          background: #fef2f2; border: 1px solid #fecaca;
+          color: #dc2626; font-size: 12px; margin-bottom: 16px;
+          display: flex; align-items: flex-start; gap: 8px;
+          animation: cf-shake 0.4s ease;
         }
-        @keyframes shake {
-          0%, 100% { transform: translateX(0); }
-          25% { transform: translateX(-5px); }
-          75% { transform: translateX(5px); }
+        @keyframes cf-shake {
+          0%,100% { transform: translateX(0); }
+          25% { transform: translateX(-4px); }
+          75% { transform: translateX(4px); }
         }
-        .client-btn {
-          padding: 11px;
-          border-radius: 10px;
-          border: none;
-          cursor: pointer;
-          background: linear-gradient(135deg, #3b82f6 0%, #2563eb 50%, #1d4ed8 100%);
-          color: #fff;
-          font-weight: 700;
-          font-size: 13px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-          box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        .cf-btn {
+          width: 100%; padding: 12px;
+          border-radius: 10px; border: none; cursor: pointer;
+          color: #fff; font-size: 13px; font-weight: 700;
+          display: flex; align-items: center; justify-content: center; gap: 8px;
+          transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+          font-family: inherit;
         }
-        .client-btn:hover:not(:disabled) {
-          transform: translateY(-1px);
-          box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
-        }
-        .client-btn:active:not(:disabled) {
-          transform: translateY(0);
-        }
-        .client-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-        .client-spinner {
-          width: 18px; height: 18px;
+        .cf-btn:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+        .cf-btn:active:not(:disabled) { transform: translateY(0); }
+        .cf-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+        .cf-spinner {
+          width: 16px; height: 16px;
           border: 2px solid rgba(255,255,255,0.3);
-          border-top-color: #fff;
-          border-radius: 50%;
-          animation: spin 0.7s linear infinite;
-          display: inline-block;
+          border-top-color: #fff; border-radius: 50%;
+          animation: cf-spin 0.7s linear infinite;
         }
-        .client-divider {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-        }
-        .client-divider-line { flex: 1; height: 1px; background: #e4e4e4; }
-        .client-divider-text { font-size: 10px; font-weight: 500; color: #9e9e9e; }
-        .client-switch-btn {
-          padding: 10px;
-          border-radius: 10px;
-          border: 1.5px solid #e5e7eb;
-          background: #fff;
-          color: #414651;
-          font-weight: 500;
-          font-size: 12px;
-          cursor: pointer;
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-          width: 100%;
-        }
-        .client-switch-btn:hover {
-          border-color: #2563eb;
-          color: #2563eb;
-          background: #eff6ff;
-        }
-        .client-input-wrap {
-          position: relative;
-        }
-        .client-input-pw {
-          width: 100%;
-          padding-right: 42px;
-        }
-        .eye-btn {
-          position: absolute;
-          right: 12px;
-          top: 50%;
-          transform: translateY(-50%);
-          background: none;
-          border: none;
-          cursor: pointer;
-          font-size: 16px;
-          padding: 0;
-          line-height: 1;
-        }
+        @keyframes cf-spin { to { transform: rotate(360deg); } }
       `}</style>
 
-      <div className="client-form">
-        <p className="client-subtitle">
-          Log in as <strong>{loginType === 'branch' ? 'Branch Admin' : 'Central Admin'}</strong>
-        </p>
+      {/* Email */}
+      <div className="cf-field">
+        <label className="cf-label">Email Address</label>
+        <input
+          type="email"
+          value={email}
+          onChange={e => { setEmail(e.target.value); setFieldErrors(p => ({ ...p, email: undefined })) }}
+          placeholder="you@company.com"
+          className="cf-input"
+          style={{
+            borderColor: fieldErrors.email ? '#dc2626' : email ? accent : undefined,
+            boxShadow: fieldErrors.email ? '0 0 0 3px rgba(220,38,38,0.1)' : email ? `0 0 0 3px ${accentLight}` : undefined,
+          }}
+        />
+        {fieldErrors.email && <span className="cf-field-err">⚠ {fieldErrors.email}</span>}
+      </div>
 
-        <div className="client-field">
-          <label className="client-label">Email Address</label>
+      {/* Password */}
+      <div className="cf-field">
+        <label className="cf-label">Password</label>
+        <div className="cf-input-wrap">
           <input
-            type="email"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-            placeholder={loginType === 'branch' ? 'branch@company.com' : 'admin@company.com'}
-            required
-            className="client-input"
+            type={showPassword ? 'text' : 'password'}
+            value={password}
+            onChange={e => { setPassword(e.target.value); setFieldErrors(p => ({ ...p, password: undefined })) }}
+            placeholder="••••••••"
+            className="cf-input cf-input-pw"
+            style={{
+              borderColor: fieldErrors.password ? '#dc2626' : password ? accent : undefined,
+              boxShadow: fieldErrors.password ? '0 0 0 3px rgba(220,38,38,0.1)' : password ? `0 0 0 3px ${accentLight}` : undefined,
+            }}
           />
+          <button type="button" className="cf-eye" onClick={() => setShowPassword(p => !p)}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              {showPassword ? (
+                <>
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                  <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                  <line x1="1" y1="1" x2="23" y2="23"/>
+                </>
+              ) : (
+                <>
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </>
+              )}
+            </svg>
+          </button>
         </div>
-        <div className="client-field">
-          <label className="client-label">Password</label>
-          <div className="client-input-wrap">
-            <input
-              type={showPassword ? 'text' : 'password'}
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              placeholder="••••••••"
-              required
-              className="client-input client-input-pw"
-            />
-            <button type="button" className="eye-btn" onClick={() => setShowPassword(p => !p)}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6b7280" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                {showPassword ? (
-                  <>
-                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
-                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
-                    <line x1="1" y1="1" x2="23" y2="23" />
-                  </>
-                ) : (
-                  <>
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </>
-                )}
-              </svg>
-            </button>
-          </div>
+        {fieldErrors.password && <span className="cf-field-err">⚠ {fieldErrors.password}</span>}
+      </div>
+
+      {/* Server error */}
+      {error && (
+        <div className="cf-error">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 1 }}>
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          {error}
         </div>
+      )}
 
-        {error && <div className="client-error">{error}</div>}
+      {/* Submit */}
+      <button
+        type="submit"
+        disabled={loading}
+        className="cf-btn"
+        style={{
+          background: `linear-gradient(135deg, ${accent} 0%, ${accentDark} 100%)`,
+          boxShadow: `0 4px 14px ${accent}55`,
+          marginTop: 4,
+        }}
+      >
+        {loading ? <span className="cf-spinner" /> : 'Sign In'}
+        {!loading && (
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        )}
+      </button>
 
-        <button type="submit" disabled={loading} className="client-btn">
-          {loading ? <span className="client-spinner" /> : 'Sign In'}
-        </button>
-
-        <div className="client-divider">
-          <div className="client-divider-line" />
-          <span className="client-divider-text">OR</span>
-          <div className="client-divider-line" />
-        </div>
-
-        <button type="button" onClick={switchType} className="client-switch-btn">
-          {loginType === 'branch' ? 'Login as Central Admin' : 'Login as Branch Admin'}
-        </button>
+      {/* Forgot + Register */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14 }}>
+        <a href="/forgot-password" style={{ fontSize: 12, color: accent, fontWeight: 600, textDecoration: 'none' }}
+          onMouseEnter={e => (e.currentTarget.style.textDecoration = 'underline')}
+          onMouseLeave={e => (e.currentTarget.style.textDecoration = 'none')}>
+          Forgot password?
+        </a>
+        <a href="/register" style={{ fontSize: 12, color: '#64748b', fontWeight: 500, textDecoration: 'none' }}
+          onMouseEnter={e => (e.currentTarget.style.color = accent)}
+          onMouseLeave={e => (e.currentTarget.style.color = '#64748b')}>
+          New here? <strong style={{ color: accent }}>Register</strong>
+        </a>
       </div>
     </form>
   )

@@ -46,7 +46,7 @@ export async function loginUser(identifier: string, password: string, loginType?
   }
   if (loginType) body.loginType = loginType;
 
-  const res = await fetch(`${API_BASE}/api/v1/auth/login`, {
+  const res = await fetch(`${API_BASE}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -67,7 +67,7 @@ export async function loginUser(identifier: string, password: string, loginType?
 // Calls GET /api/v1/auth/verify-role with the JWT to get the live,
 // admin-dashboard-verified user object from MongoDB.
 export async function verifyUserFromServer(token: string): Promise<VerifiedUser> {
-  const res = await fetch(`${API_BASE}/api/v1/auth/verify-role`, {
+  const res = await fetch(`${API_BASE}/auth/verify-role`, {
     method: 'GET',
     headers: {
       'Authorization': `Bearer ${token}`,

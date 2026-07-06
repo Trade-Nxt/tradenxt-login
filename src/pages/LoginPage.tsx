@@ -110,7 +110,7 @@ export default function LoginPage() {
         html, body, #root { height: 100dvh; width: 100vw; overflow: auto; margin: 0; padding: 0; }
 
         .lp-left {
-          flex: 6;
+          flex: 65;
           display: flex;
           flex-direction: column;
           justify-content: center;
@@ -147,7 +147,7 @@ export default function LoginPage() {
           height: 100%;
         }
         .lp-right {
-          flex: 4;
+          flex: 35;
           min-width: 0;
           background: #fff;
           display: flex;
@@ -374,18 +374,12 @@ export default function LoginPage() {
         </div>
 
         {/* Top — logos */}
-        <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', marginTop: -65 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <img src={tradenxtLogo} alt="TradeNXT™" style={{ height: 80 }} />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.9)', fontWeight: 700, letterSpacing: '0.5px' }}>TradeNXT™</span>
-              <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.5)', fontWeight: 400 }}>B2B Procurement Platform</span>
-            </div>
-          </div>
+        <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', marginTop: -280 }}>
+          <img src={tradenxtLogo} alt="TradeNXT™" style={{ height: 120 }} />
         </div>
 
         {/* Middle — slide content (compact fixed height) */}
-        <div style={{ position: 'relative', zIndex: 1, width: '100%', padding: '12px 0 10px', fontSize: '0.7em', display: 'flex', justifyContent: 'center' }}>
+        <div style={{ position: 'relative', zIndex: 1, width: '100%', padding: '12px 0 10px', fontSize: '0.7em', display: 'flex', justifyContent: 'center', marginTop: 70 }}>
           <div style={{ width: '100%' }}>
             <div className={slideAnim ? 'slide-enter' : 'slide-exit'}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 12, justifyContent: 'center' }}>
@@ -394,7 +388,7 @@ export default function LoginPage() {
                   {SLIDES[slide].title}
                 </h2>
               </div>
-              <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.75)', lineHeight: 1.65, marginBottom: 16, maxWidth: 480, margin: '0 auto 16px' }}>
+              <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.75)', lineHeight: 1.65, marginBottom: 16, maxWidth: 600, margin: '0 auto 16px' }}>
                 {SLIDES[slide].body}
               </p>
               <div className="stat-pill" style={{ display: 'inline-flex', margin: '0 auto' }}>
@@ -415,12 +409,12 @@ export default function LoginPage() {
         </div>
 
         {/* Certifications + Footer — stuck to bottom */}
-        <div style={{ position: 'absolute', bottom: 24, left: 0, right: 0, zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <div style={{ position: 'absolute', bottom: 12, left: 0, right: 0, zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           {/* Divider */}
           <div style={{ height: 1, width: '80%', background: 'rgba(255,255,255,0.15)', marginBottom: 18 }} />
 
           {/* ── CERTIFICATIONS ── */}
-          <div style={{ marginBottom: 20, transform: 'scale(0.7)', transformOrigin: 'top center' }}>
+          <div style={{ marginBottom: 0, transform: 'scale(0.7)', transformOrigin: 'top center' }}>
             <div style={{ fontSize: 15.5, color: '#fff', fontWeight: 800, letterSpacing: '1.8px', textTransform: 'uppercase', marginBottom: 14 }}>Certifications &amp; Recognition</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'center' }}>
               {[{ label: 'ISO 9001', file: '/certs/iso-9001.pdf' }, { label: 'ISO/IEC 27001', file: '/certs/iso-27001.pdf' }, { label: 'ISO/IEC 42001', file: '/certs/iso-42001.pdf' }].map(c => (
@@ -442,9 +436,11 @@ export default function LoginPage() {
           </div>
 
           {/* Footer */}
-          <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)', fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-            <span>© 2026 ProcurAI Technologies Pvt. Ltd. Powered by</span>
-            <img src={awsLogo} alt="AWS" style={{ height: 30 }} />
+          <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.7)', fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '90%' }}>
+            <span>© 2026 ProcurAI Technologies Pvt. Ltd.</span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              Powered by <img src={awsLogo} alt="AWS" style={{ height: 30 }} />
+            </span>
           </div>
         </div>
       </div>
@@ -586,7 +582,8 @@ export default function LoginPage() {
         </div>
 
         {/* Footer */}
-        <div className="lp-footer">
+        <div className="lp-footer" style={{ flexDirection: 'column', gap: 4 }}>
+          <span style={{ fontSize: 11, color: '#94a3b8', fontWeight: 500 }}>TradeNXT™ - A ProcurAI Technologies' Initiative</span>
           <a
             href="mailto:support@tradenxt.com"
             style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: accent, textDecoration: 'none', fontWeight: 500 }}

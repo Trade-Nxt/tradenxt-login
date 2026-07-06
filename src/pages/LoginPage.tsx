@@ -10,7 +10,7 @@ import awsLogo from '../assets/aws.png'
 const SLIDES = [
   {
     icon: '🚀',
-    title: 'India\'s #1 B2B Procurement Platform',
+    title: 'Indirect Omnichannel B2B Procurement',
     body: 'TradeNXT™ eliminates fragmented vendor management, budget overruns, and manual order chaos — delivering zero-inventory, back-to-back fulfilment with full auditability.',
     tag: 'Zero Inventory · Back-to-Back Fulfillment · Zero Leakage',
   },
@@ -64,9 +64,9 @@ export default function LoginPage() {
         setSlide(s => (s + 1) % SLIDES.length)
         setSlideAnim(true)
       }, 350)
-    }, 4500)
+    }, 5500)
     return () => clearInterval(t)
-  }, [])
+  }, [slide])
 
   const goToSlide = (i: number) => {
     if (i === slide) return

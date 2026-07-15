@@ -4,8 +4,8 @@ import { redirectAfterLogin } from '../utils/redirect'
 const API_BASE = import.meta.env.VITE_API_BASE_URL || ''
 
 interface Props {
-  loginType: 'branch' | 'central'
-  onLoginTypeChange: (type: 'branch' | 'central') => void
+  loginType: 'branch' | 'central' | 'cxo'
+  onLoginTypeChange: (type: 'branch' | 'central' | 'cxo') => void
   accent: string
   accentDark: string
 }
@@ -31,6 +31,17 @@ export default function ClientLoginForm({ loginType, accent, accentDark }: Props
     setLoading(true)
 
     try {
+      // CXO hardcoded login — no backend call
+      if (loginType === 'cxo') {
+        if (email === 'cxo@tradenxt.com' && password === 'cxo123') {
+          const webUrl = import.meta.env.VITE_WEB_URL || 'http://localhost:5173'
+          window.location.href = `${webUrl}/cxodashboard`
+          return
+        } else {
+          throw new Error('Invalid CXO credentials')
+        }
+      }
+
       const res = await fetch(`${API_BASE}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

@@ -18,7 +18,7 @@ export default function ClientLoginForm({ loginType, accent, accentDark }: Props
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [loading, setLoading]   = useState(false)
 
-  // CXO setup step
+  // CXO setup
   const [cxoStep, setCxoStep] = useState<'credentials' | 'setup'>('credentials')
   const [companyName, setCompanyName] = useState('Acme Corporation')
   const [businessUnits, setBusinessUnits] = useState(['North Division', 'South Division'])

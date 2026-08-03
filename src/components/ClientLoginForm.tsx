@@ -15,7 +15,7 @@ export default function ClientLoginForm({ loginType, accent, accentDark }: Props
   const [password, setPassword] = useState(loginType === 'cxo' ? 'cxo123' : '')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError]       = useState('')
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({})
   const [loading, setLoading]   = useState(false)
 
   // CXO setup

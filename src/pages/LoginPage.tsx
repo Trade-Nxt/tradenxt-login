@@ -55,6 +55,15 @@ export default function LoginPage() {
     return lt === 'branch' ? 'branch' : lt === 'cxo' ? 'cxo' : 'central'
   })
   const [loginTypeFading, setLoginTypeFading] = useState(false)
+  const [cxoMode, setCxoMode] = useState<'company' | 'customer'>('company')
+  const handleCxoModeChange = (m: 'company' | 'customer') => {
+    if (m === cxoMode) return
+    setLoginTypeFading(true)
+    setTimeout(() => {
+      setCxoMode(m)
+      setLoginTypeFading(false)
+    }, 220)
+  }
   const [slide, setSlide] = useState(0)
   const [slideAnim, setSlideAnim] = useState(true)
 
@@ -76,7 +85,8 @@ export default function LoginPage() {
     setTimeout(() => { setSlide(i); setSlideAnim(true) }, 350)
   }
 
-  const isCxo     = activeTab === 'client' && displayedLoginType === 'cxo'
+  const isCxo         = activeTab === 'client' && displayedLoginType === 'cxo' && cxoMode === 'company'
+  const isCustomerCxo = activeTab === 'client' && displayedLoginType === 'cxo' && cxoMode === 'customer'
   const isCentral = activeTab === 'client' && displayedLoginType === 'central'
   const isVendor  = activeTab === 'vendor'
 
@@ -101,8 +111,8 @@ export default function LoginPage() {
   }
 
   // Accent colours driven by mode
-  const accent     = isVendor ? '#f59e0b' : isCxo ? '#dc2626' : isCentral ? '#a855f7' : '#2563eb'
-  const accentDark = isVendor ? '#d97706' : isCxo ? '#b91c1c' : isCentral ? '#9333ea' : '#1d4ed8'
+  const accent     = isVendor ? '#f59e0b' : isCustomerCxo ? '#166534' : isCxo ? '#ea580c' : isCentral ? '#a855f7' : '#2563eb'
+  const accentDark = isVendor ? '#d97706' : isCustomerCxo ? '#14532d' : isCxo ? '#c2410c' : isCentral ? '#9333ea' : '#1d4ed8'
 
   return (
     <div style={{ height: '100dvh', width: '100vw', display: 'flex', fontFamily: "'Inter', -apple-system, sans-serif", overflow: 'auto' }}>
@@ -133,8 +143,9 @@ export default function LoginPage() {
         }
         .lp-bg-branch  { background: #020617; }
         .lp-bg-central { background: #0a0010; }
-        .lp-bg-cxo     { background: #1a0000; }
+        .lp-bg-cxo     { background: #1a0a00; }
         .lp-bg-vendor  { background: #0f0800; }
+        .lp-bg-customer { background: #001a00; }
 
         /* Abstract geometric overlays */
         .lp-abstract {
@@ -294,18 +305,19 @@ export default function LoginPage() {
       {/* ── LEFT PANEL ─────────────────────────────────────────────────── */}
       <div className="lp-left">
         {/* Background layers — opacity crossfade for smooth transition */}
-        <div className="lp-bg lp-bg-branch"  style={{ opacity: !isVendor && !isCentral && !isCxo ? 1 : 0 }} />
+        <div className="lp-bg lp-bg-branch"  style={{ opacity: !isVendor && !isCentral && !isCxo && !isCustomerCxo ? 1 : 0 }} />
         <div className="lp-bg lp-bg-central" style={{ opacity: isCentral ? 1 : 0 }} />
         <div className="lp-bg lp-bg-cxo"     style={{ opacity: isCxo ? 1 : 0 }} />
+        <div className="lp-bg lp-bg-customer" style={{ opacity: isCustomerCxo ? 1 : 0 }} />
         <div className="lp-bg lp-bg-vendor"  style={{ opacity: isVendor ? 1 : 0 }} />
 
         {/* Orbs */}
-        <div className="orb orb-a" style={{ background: isVendor ? '#fbbf24' : isCxo ? '#f87171' : isCentral ? '#d946ef' : '#60a5fa' }} />
-        <div className="orb orb-b" style={{ background: isVendor ? '#d97706' : isCxo ? '#b91c1c' : isCentral ? '#9333ea' : '#1e40af' }} />
-        <div className="orb orb-c" style={{ background: isVendor ? '#f59e0b' : isCxo ? '#dc2626' : isCentral ? '#7e22ce' : '#3b82f6' }} />
+        <div className="orb orb-a" style={{ background: isVendor ? '#fbbf24' : isCustomerCxo ? '#4ade80' : isCxo ? '#fb923c' : isCentral ? '#d946ef' : '#60a5fa' }} />
+        <div className="orb orb-b" style={{ background: isVendor ? '#d97706' : isCustomerCxo ? '#16a34a' : isCxo ? '#c2410c' : isCentral ? '#9333ea' : '#1e40af' }} />
+        <div className="orb orb-c" style={{ background: isVendor ? '#f59e0b' : isCustomerCxo ? '#22c55e' : isCxo ? '#ea580c' : isCentral ? '#7e22ce' : '#3b82f6' }} />
 
         {/* Abstract geometric shard designs */}
-        <div className="lp-abstract" style={{ opacity: !isVendor && !isCentral && !isCxo ? 1 : 0 }}>
+        <div className="lp-abstract" style={{ opacity: !isVendor && !isCentral && !isCxo && !isCustomerCxo ? 1 : 0 }}>
           <svg viewBox="0 0 800 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="b1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#1e3a8a" /><stop offset="100%" stopColor="#2563eb" /></linearGradient>
@@ -356,9 +368,9 @@ export default function LoginPage() {
         <div className="lp-abstract" style={{ opacity: isCxo ? 1 : 0 }}>
           <svg viewBox="0 0 800 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#450a0a" /><stop offset="100%" stopColor="#b91c1c" /></linearGradient>
-              <linearGradient id="g2" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stopColor="#991b1b" /><stop offset="100%" stopColor="#f87171" /></linearGradient>
-              <linearGradient id="g3" x1="50%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stopColor="#dc2626" /><stop offset="100%" stopColor="#7f1d1d" /></linearGradient>
+              <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#431407" /><stop offset="100%" stopColor="#c2410c" /></linearGradient>
+              <linearGradient id="g2" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stopColor="#9a3412" /><stop offset="100%" stopColor="#fb923c" /></linearGradient>
+              <linearGradient id="g3" x1="50%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stopColor="#ea580c" /><stop offset="100%" stopColor="#7c2d12" /></linearGradient>
             </defs>
             <polygon points="0,0 350,0 150,400" fill="url(#g1)" opacity="0.5" />
             <polygon points="200,0 800,0 800,350 400,250" fill="url(#g2)" opacity="0.35" />
@@ -368,12 +380,32 @@ export default function LoginPage() {
             <polygon points="400,600 800,500 800,900 550,900" fill="url(#g3)" opacity="0.4" />
             <polygon points="250,200 500,100 450,400 200,350" fill="url(#g1)" opacity="0.2" />
             <polygon points="600,400 750,350 800,600 650,550" fill="url(#g2)" opacity="0.25" />
-            <line x1="0" y1="0" x2="150" y2="400" stroke="rgba(248,113,113,0.4)" strokeWidth="1" />
-            <line x1="350" y1="0" x2="150" y2="400" stroke="rgba(248,113,113,0.3)" strokeWidth="1" />
-            <line x1="200" y1="0" x2="400" y2="250" stroke="rgba(254,202,202,0.25)" strokeWidth="1" />
-            <line x1="500" y1="200" x2="600" y2="450" stroke="rgba(248,113,113,0.3)" strokeWidth="1" />
-            <line x1="100" y1="600" x2="350" y2="900" stroke="rgba(254,202,202,0.3)" strokeWidth="1" />
-            <line x1="400" y1="600" x2="550" y2="900" stroke="rgba(248,113,113,0.25)" strokeWidth="1" />
+            <line x1="0" y1="0" x2="150" y2="400" stroke="rgba(251,146,60,0.4)" strokeWidth="1" />
+            <line x1="350" y1="0" x2="150" y2="400" stroke="rgba(251,146,60,0.3)" strokeWidth="1" />
+            <line x1="200" y1="0" x2="400" y2="250" stroke="rgba(254,215,170,0.25)" strokeWidth="1" />
+            <line x1="500" y1="200" x2="600" y2="450" stroke="rgba(251,146,60,0.3)" strokeWidth="1" />
+            <line x1="100" y1="600" x2="350" y2="900" stroke="rgba(254,215,170,0.3)" strokeWidth="1" />
+            <line x1="400" y1="600" x2="550" y2="900" stroke="rgba(251,146,60,0.25)" strokeWidth="1" />
+          </svg>
+        </div>
+
+        <div className="lp-abstract" style={{ opacity: isCustomerCxo ? 1 : 0 }}>
+          <svg viewBox="0 0 800 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gr1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#052e16" /><stop offset="100%" stopColor="#16a34a" /></linearGradient>
+              <linearGradient id="gr2" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stopColor="#14532d" /><stop offset="100%" stopColor="#4ade80" /></linearGradient>
+              <linearGradient id="gr3" x1="50%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stopColor="#22c55e" /><stop offset="100%" stopColor="#166534" /></linearGradient>
+            </defs>
+            <polygon points="0,0 350,0 150,400" fill="url(#gr1)" opacity="0.5" />
+            <polygon points="200,0 800,0 800,350 400,250" fill="url(#gr2)" opacity="0.35" />
+            <polygon points="0,300 300,500 0,700" fill="url(#gr3)" opacity="0.4" />
+            <polygon points="500,200 800,100 800,550 600,450" fill="url(#gr1)" opacity="0.3" />
+            <polygon points="100,600 450,500 350,900 0,900" fill="url(#gr2)" opacity="0.45" />
+            <polygon points="400,600 800,500 800,900 550,900" fill="url(#gr3)" opacity="0.4" />
+            <line x1="0" y1="0" x2="150" y2="400" stroke="rgba(74,222,128,0.4)" strokeWidth="1" />
+            <line x1="350" y1="0" x2="150" y2="400" stroke="rgba(74,222,128,0.3)" strokeWidth="1" />
+            <line x1="100" y1="600" x2="350" y2="900" stroke="rgba(134,239,172,0.3)" strokeWidth="1" />
+            <line x1="400" y1="600" x2="550" y2="900" stroke="rgba(74,222,128,0.25)" strokeWidth="1" />
           </svg>
         </div>
         <div className="lp-abstract" style={{ opacity: isVendor ? 1 : 0 }}>
@@ -419,7 +451,7 @@ export default function LoginPage() {
                 {SLIDES[slide].body}
               </p>
               <div className="stat-pill" style={{ display: 'inline-flex', margin: '0 auto' }}>
-                <span style={{ width: 6, height: 6, borderRadius: '50%', background: isVendor ? '#fbbf24' : isCxo ? '#f87171' : isCentral ? '#e879f9' : '#93c5fd', display: 'inline-block' }} />
+                <span style={{ width: 6, height: 6, borderRadius: '50%', background: isVendor ? '#fbbf24' : isCustomerCxo ? '#4ade80' : isCxo ? '#fb923c' : isCentral ? '#e879f9' : '#93c5fd', display: 'inline-block' }} />
                 {SLIDES[slide].tag}
               </div>
             </div>
@@ -525,7 +557,7 @@ export default function LoginPage() {
                       padding: '8px 0',
                       borderRadius: 10,
                       border: `1.5px solid ${loginType === t ? accent : '#e2e8f0'}`,
-                      background: loginType === t ? (isCxo ? 'rgba(220,38,38,0.08)' : isCentral ? 'rgba(168,85,247,0.08)' : 'rgba(37,99,235,0.06)') : '#fff',
+                      background: loginType === t ? (isCxo ? 'rgba(234,88,12,0.08)' : isCentral ? 'rgba(168,85,247,0.08)' : 'rgba(37,99,235,0.06)') : '#fff',
                       color: loginType === t ? accent : '#94a3b8',
                       fontSize: 12,
                       fontWeight: 600,
@@ -542,7 +574,7 @@ export default function LoginPage() {
             {/* Form */}
             {displayedTab === 'vendor'
               ? <VendorLoginForm />
-              : <ClientLoginForm loginType={displayedLoginType} onLoginTypeChange={handleLoginTypeChange} accent={accent} accentDark={accentDark} />
+              : <ClientLoginForm loginType={displayedLoginType} onLoginTypeChange={handleLoginTypeChange} accent={accent} accentDark={accentDark} cxoMode={cxoMode} onCxoModeChange={handleCxoModeChange} />
             }
 
             {/* Role info cards */}

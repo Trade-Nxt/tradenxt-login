@@ -171,12 +171,7 @@ export default function VendorLoginForm() {
         )}
       </button>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14 }}>
-        <a href="/forgot-password" style={{ fontSize: 12, color: ACCENT, fontWeight: 600, textDecoration: 'none' }}
-          onMouseEnter={e => (e.currentTarget.style.textDecoration = 'underline')}
-          onMouseLeave={e => (e.currentTarget.style.textDecoration = 'none')}>
-          Forgot password?
-        </a>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', marginTop: 14 }}>
         <a href={`${import.meta.env.VITE_VENDOR_URL || 'http://localhost:5174'}/request-onboarding`} style={{ fontSize: 12, color: '#64748b', fontWeight: 500, textDecoration: 'none' }}
           onMouseEnter={e => (e.currentTarget.style.color = ACCENT)}
           onMouseLeave={e => (e.currentTarget.style.color = '#64748b')}>

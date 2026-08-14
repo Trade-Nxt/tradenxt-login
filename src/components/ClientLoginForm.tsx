@@ -216,20 +216,7 @@ export default function ClientLoginForm({ loginType, accent, accentDark, cxoMode
         {!loading && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>}
       </button>
 
-      {!isCxo && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14 }}>
-          <a href="/forgot-password" style={{ fontSize: 12, color: accent, fontWeight: 600, textDecoration: 'none' }}
-            onMouseEnter={e => (e.currentTarget.style.textDecoration = 'underline')}
-            onMouseLeave={e => (e.currentTarget.style.textDecoration = 'none')}>
-            Forgot password?
-          </a>
-          <a href="/register" style={{ fontSize: 12, color: '#64748b', fontWeight: 500, textDecoration: 'none' }}
-            onMouseEnter={e => (e.currentTarget.style.color = accent)}
-            onMouseLeave={e => (e.currentTarget.style.color = '#64748b')}>
-            New here? <strong style={{ color: accent }}>Register</strong>
-          </a>
-        </div>
-      )}
+
     </form>
   )
 }

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import VendorLoginForm from '../components/VendorLoginForm'
 import ClientLoginForm from '../components/ClientLoginForm'
 import tradenxtLogo from '../assets/tradenxt-logo.svg'
+import tradenxtLogoDark from '../assets/tradenxt-logo-white.svg'
 
 import awsLogo from '../assets/aws.png'
 
@@ -34,6 +35,10 @@ const SLIDES = [
 ]
 
 export default function LoginPage({ tab }: { tab: 'client' | 'vendor' }) {
+  const activeTab = tab
+  const displayedTab = tab
+  const formFading = false
+
   const initialLoginType = (): 'branch' | 'central' | 'cxo' => {
     const p = new URLSearchParams(window.location.search).get('loginType')
     if (p === 'branch' || p === 'cxo') return p
@@ -41,6 +46,8 @@ export default function LoginPage({ tab }: { tab: 'client' | 'vendor' }) {
   }
 
   const [loginType, setLoginType] = useState<'branch' | 'central' | 'cxo'>(initialLoginType)
+  const [displayedLoginType, setDisplayedLoginType] = useState<'branch' | 'central' | 'cxo'>(initialLoginType)
+  const [loginTypeFading] = useState(false)
   const [cxoMode, setCxoMode] = useState<'company' | 'customer'>('company')
   const handleCxoModeChange = (m: 'company' | 'customer') => setCxoMode(m)
   const [slide, setSlide] = useState(0)
@@ -64,12 +71,17 @@ export default function LoginPage({ tab }: { tab: 'client' | 'vendor' }) {
     setTimeout(() => { setSlide(i); setSlideAnim(true) }, 350)
   }
 
-  const isCxo         = tab === 'client' && loginType === 'cxo' && cxoMode === 'company'
-  const isCustomerCxo = tab === 'client' && loginType === 'cxo' && cxoMode === 'customer'
-  const isCentral = tab === 'client' && loginType === 'central'
-  const isVendor  = tab === 'vendor'
+  const isCxo         = activeTab === 'client' && displayedLoginType === 'cxo' && cxoMode === 'company'
+  const isCustomerCxo = activeTab === 'client' && displayedLoginType === 'cxo' && cxoMode === 'customer'
+  const isCentral = activeTab === 'client' && displayedLoginType === 'central'
+  const isVendor  = activeTab === 'vendor'
 
-  const handleLoginTypeChange = (t: 'branch' | 'central' | 'cxo') => setLoginType(t)
+  const handleLoginTypeChange = (t: 'branch' | 'central' | 'cxo') => {
+    setLoginType(t)
+    setDisplayedLoginType(t)
+  }
+
+  const handleTabChange = (_tab: 'client' | 'vendor') => {}
 
   // Accent colours driven by mode
   const accent     = isVendor ? '#f59e0b' : isCustomerCxo ? '#166534' : isCxo ? '#ea580c' : isCentral ? '#a855f7' : '#2563eb'
@@ -473,7 +485,7 @@ export default function LoginPage({ tab }: { tab: 'client' | 'vendor' }) {
         {/* Scrollable form area */}
         <div className="rp-scroll">
           <div style={{ width: '100%', maxWidth: 360, transform: 'scale(0.9)', transformOrigin: 'center center' }}>
-            <div className="form-fade form-fade-in">
+            <div className={`form-fade ${(formFading || loginTypeFading) ? 'form-fade-out' : 'form-fade-in'}`}>
             {/* Welcome heading */}
             <div style={{ marginBottom: 28, textAlign: 'center', width: '120%', marginLeft: '-10%' }}>
               <h1 style={{ fontSize: 'clamp(24px, 5vw, 34px)', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.4px', marginBottom: 6, whiteSpace: 'nowrap' }}>
@@ -485,7 +497,7 @@ export default function LoginPage({ tab }: { tab: 'client' | 'vendor' }) {
             </div>
 
             {/* Mode pill — only for client */}
-            {tab === 'client' && (
+            {displayedTab === 'client' && (
               <div style={{ display: 'flex', gap: 8, marginBottom: 24 }}>
                 {(['central', 'branch', 'cxo'] as const).map(t => (
                   <button
@@ -511,14 +523,14 @@ export default function LoginPage({ tab }: { tab: 'client' | 'vendor' }) {
             )}
 
             {/* Form */}
-            {tab === 'vendor'
+            {displayedTab === 'vendor'
               ? <VendorLoginForm />
-              : <ClientLoginForm loginType={loginType} onLoginTypeChange={handleLoginTypeChange} accent={accent} accentDark={accentDark} cxoMode={cxoMode} onCxoModeChange={handleCxoModeChange} />
+              : <ClientLoginForm loginType={displayedLoginType} onLoginTypeChange={handleLoginTypeChange} accent={accent} accentDark={accentDark} cxoMode={cxoMode} onCxoModeChange={handleCxoModeChange} />
             }
 
             {/* Role info cards */}
             <div style={{ marginTop: 24, borderTop: `1.5px solid ${accent}22`, paddingTop: 16 }}>
-              {tab === 'vendor' ? (
+              {displayedTab === 'vendor' ? (
                 <>
                   <div style={{ fontSize: 11, fontWeight: 700, color: '#0f172a', marginBottom: 8, letterSpacing: '0.2px' }}>🏪 Vendor Portal — What you can do</div>
                   {[

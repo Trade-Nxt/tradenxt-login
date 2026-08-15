@@ -2,9 +2,9 @@ FROM node:20-alpine AS builder
 ARG BUILD_MODE=development
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci
+RUN npm ci --include=dev
 COPY . .
-RUN npx vite build --mode $BUILD_MODE
+RUN npx tsc -b && npx vite build --mode $BUILD_MODE
 
 FROM nginx:alpine
 COPY --from=builder /app/dist /usr/share/nginx/html

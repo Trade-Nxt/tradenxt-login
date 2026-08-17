@@ -12,13 +12,15 @@ interface Props {
   onCxoModeChange?: (m: 'company' | 'customer') => void
 }
 
-const CUSTOMER_CREDS: Record<string, string> = {
-  'hdfccxo@tradenxt.com': 'HDFC Bank',
-  'axiscxo@tradenxt.com': 'Axis Bank',
-  'bobcxo@tradenxt.com':  'Bank of Baroda',
-  'sbicxo@tradenxt.com':  'SBI Bank',
-  'pnbcxo@tradenxt.com':  'Punjab National Bank',
+const DEMO_CXO_CREDS: Record<string, string> = {
+  'cxo@tradenxt.in': '__client__',
+  'hdfccxo@tradenxt.in': 'HDFC Bank',
+  'axiscxo@tradenxt.in': 'Axis Bank',
+  'bobcxo@tradenxt.in': 'Bank of Baroda',
+  'sbicxo@tradenxt.in': 'SBI Bank',
+  'pnbcxo@tradenxt.in': 'Punjab National Bank',
 }
+const DEMO_CXO_PASSWORD = 'password123'
 
 export default function ClientLoginForm({ loginType, accent, accentDark, cxoMode = 'company', onCxoModeChange }: Props) {
   const [email, setEmail]       = useState('')
@@ -38,7 +40,6 @@ export default function ClientLoginForm({ loginType, accent, accentDark, cxoMode
     onCxoModeChange?.(m)
     setEmail(''); setPassword(''); setError(''); setFieldErrors({})
   }
-
   const validate = () => {
     const errs: Record<string, string> = {}
     if (!email.trim()) errs.email = 'Email address is required'
@@ -47,24 +48,43 @@ export default function ClientLoginForm({ loginType, accent, accentDark, cxoMode
     return Object.keys(errs).length === 0
   }
 
-  const handleCxoSubmit = (e: React.FormEvent) => {
+  const handleCxoSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
     if (!validate()) return
     const webUrl = import.meta.env.VITE_WEB_URL || 'http://localhost:5173'
-    if (cxoMode === 'company') {
-      if (email.trim() === 'cxo@tradenxt.com' && password === 'password123') {
+    const emailKey = email.trim().toLowerCase()
+
+    // Demo hardcoded credentials — checked first, no API call needed
+    if (password === DEMO_CXO_PASSWORD && emailKey in DEMO_CXO_CREDS) {
+      const bu = DEMO_CXO_CREDS[emailKey]
+      if (bu === '__client__') {
         window.location.href = `${webUrl}/cxodashboard`
       } else {
-        setError('Invalid Company CXO credentials')
-      }
-    } else {
-      const bu = CUSTOMER_CREDS[email.toLowerCase().trim()]
-      if (bu && password === 'password123') {
         window.location.href = `${webUrl}/customerdashboard?bu=${encodeURIComponent(bu)}`
-      } else {
-        setError('Invalid Customer credentials')
       }
+      return
+    }
+
+    // Real API login for credentials set via admin dashboard
+    setLoading(true)
+    try {
+      const res = await fetch(`${API_BASE}/auth/cxo-login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: emailKey, password }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.message || data.error || 'Invalid credentials')
+      if (data.loginType === 'client') {
+        window.location.href = `${webUrl}/cxodashboard`
+      } else {
+        window.location.href = `${webUrl}/customerdashboard?bu=${encodeURIComponent(data.companyName)}`
+      }
+    } catch (err: any) {
+      setError(err.message || 'Invalid credentials')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -145,30 +165,14 @@ export default function ClientLoginForm({ loginType, accent, accentDark, cxoMode
         @keyframes cf-spin { to { transform: rotate(360deg); } }
       `}</style>
 
-      {/* CXO sub-tabs */}
-      {isCxo && (
-        <div style={{ display: 'flex', gap: 6, marginBottom: 20, background: '#f1f5f9', borderRadius: 10, padding: 4 }}>
-          {(['company', 'customer'] as const).map(m => (
-            <button key={m} type="button" onClick={() => switchCxoMode(m)} style={{
-              flex: 1, padding: '7px 0', borderRadius: 8, border: 'none', cursor: 'pointer',
-              background: cxoMode === m ? '#fff' : 'transparent',
-              color: cxoMode === m ? (m === 'company' ? accent : '#166534') : '#94a3b8',
-              fontSize: 12, fontWeight: 700,
-              boxShadow: cxoMode === m ? '0 1px 4px rgba(0,0,0,0.1)' : 'none',
-              transition: 'all 0.2s',
-            }}>
-              {m === 'company' ? '🏛 Company Login' : '🏢 Customer Login'}
-            </button>
-          ))}
-        </div>
-      )}
+      {/* CXO sub-tabs removed — login type (client/customer) is auto-detected by the server */}
 
       {/* Email */}
       <div className="cf-field">
         <label className="cf-label">Email Address</label>
         <input type="email" value={email}
           onChange={e => { setEmail(e.target.value); setFieldErrors(p => ({ ...p, email: undefined })) }}
-          placeholder={isCxo && cxoMode === 'customer' ? 'hdfccxo@tradenxt.com' : 'you@company.com'}
+          placeholder={isCxo ? 'cxo@company.com' : 'you@company.com'}
           className="cf-input"
           style={{
             borderColor: fieldErrors.email ? '#dc2626' : email ? activeAccent : undefined,

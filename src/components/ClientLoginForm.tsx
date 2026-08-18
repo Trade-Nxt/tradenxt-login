@@ -77,7 +77,7 @@ export default function ClientLoginForm({ loginType, accent, accentDark, cxoMode
       const data = await res.json()
       if (!res.ok) throw new Error(data.message || data.error || 'Invalid credentials')
       if (data.loginType === 'client') {
-        window.location.href = `${webUrl}/cxodashboard`
+        window.location.href = `${webUrl}/${data.clientHandle}/cxoclientdashboard`
       } else {
         window.location.href = `${webUrl}/customerdashboard?bu=${encodeURIComponent(data.companyName)}`
       }

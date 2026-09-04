@@ -10,14 +10,18 @@ export function redirectAfterLogin(role: string, token: string, user?: any): voi
   if (!baseUrl) {
     throw new Error(`Redirect URL not configured for role: ${role}`)
   }
-  const params = new URLSearchParams({ token, role })
+
+  const params = new URLSearchParams({ role })
   if (user) {
     params.set('user', btoa(JSON.stringify(user)))
   }
-  // vendor goes to /login — vendor portal's App.tsx useEffect ingests the
-  // token then PublicRoute redirects to /dashboard.
-  // client roles go to /home — processIncomingToken in tradenxt-web
-  // writes auth state to localStorage then sets URL to /home before React mounts.
+
+  // Vendor still uses server JWT — pass token for vendor portal
+  // Web portal (central/branch admin) uses Cognito token via Amplify — no token in URL needed
+  if (role === 'vendor') {
+    params.set('token', token)
+  }
+
   const landingPath = role === 'vendor' ? '/login' : '/home'
   window.location.href = `${baseUrl}${landingPath}?${params.toString()}`
 }

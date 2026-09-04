@@ -16,9 +16,9 @@ export function redirectAfterLogin(role: string, token: string, user?: any): voi
     params.set('user', btoa(JSON.stringify(user)))
   }
 
-  // Vendor still uses server JWT — pass token for vendor portal
-  // Web portal (central/branch admin) uses Cognito token via Amplify — no token in URL needed
-  if (role === 'vendor') {
+  // Pass server JWT token in URL for all authenticated roles
+  // Vendor uses it directly; web portal stores it in auth-storage via processToken
+  if (token) {
     params.set('token', token)
   }
 

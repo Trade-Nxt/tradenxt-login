@@ -15,13 +15,18 @@ export function redirectAfterLogin(role: string, token: string, user?: any): voi
   if (user) {
     params.set('user', btoa(JSON.stringify(user)))
   }
-
-  // Pass server JWT token in URL for all authenticated roles
-  // Vendor uses it directly; web portal stores it in auth-storage via processToken
   if (token) {
     params.set('token', token)
   }
 
-  const landingPath = role === 'vendor' ? '/login' : '/home'
+  let landingPath: string
+  if (role === 'vendor') {
+    landingPath = '/login'
+  } else if (user?.clientHandle) {
+    landingPath = `/${user.clientHandle}/home`
+  } else {
+    landingPath = '/home'
+  }
+
   window.location.href = `${baseUrl}${landingPath}?${params.toString()}`
 }

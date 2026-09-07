@@ -125,6 +125,16 @@ export default function ClientLoginForm({ loginType, accent, accentDark, cxoMode
       const session = await fetchAuthSession()
       const cognitoToken = session.tokens?.accessToken?.toString() || ''
       const data = await fetchServerToken(email.trim().toLowerCase(), cognitoToken)
+
+      // Validate role matches selected login type
+      const expectedRole = loginType === 'central' ? 'central_admin' : 'branch_admin'
+      if (data.user.role !== expectedRole) {
+        const label = loginType === 'central' ? 'Central Admin' : 'Branch Admin'
+        setError(`This account is not a ${label}. Please use the correct login type.`)
+        setLoading(false)
+        return
+      }
+
       redirectAfterLogin(data.user.role, data.accessToken, {
         ...data.user,
         userType: data.user.userType || data.user.role,
@@ -190,6 +200,15 @@ export default function ClientLoginForm({ loginType, accent, accentDark, cxoMode
       const session = await fetchAuthSession()
       const cognitoToken = session.tokens?.accessToken?.toString() || ''
       const data = await fetchServerToken(email.trim().toLowerCase(), cognitoToken)
+
+      // Validate role matches selected login type
+      const expectedRole = loginType === 'central' ? 'central_admin' : 'branch_admin'
+      if (data.user.role !== expectedRole) {
+        const label = loginType === 'central' ? 'Central Admin' : 'Branch Admin'
+        setNewPasswordError(`This account is not a ${label}. Please use the correct login type.`)
+        return
+      }
+
       redirectAfterLogin(data.user.role, data.accessToken, {
         ...data.user,
         userType: data.user.userType || data.user.role,

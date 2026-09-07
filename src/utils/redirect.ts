@@ -22,10 +22,8 @@ export function redirectAfterLogin(role: string, token: string, user?: any): voi
   let landingPath: string
   if (role === 'vendor') {
     landingPath = '/login'
-  } else if (user?.clientHandle) {
-    landingPath = `/${user.clientHandle}/home`
   } else {
-    landingPath = '/home'
+    landingPath = '/'
   }
 
   window.location.href = `${baseUrl}${landingPath}?${params.toString()}`

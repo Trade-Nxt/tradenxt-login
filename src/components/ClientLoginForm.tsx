@@ -13,7 +13,7 @@ interface Props {
 }
 
 const DEMO_CXO_CREDS: Record<string, string> = {
-  'cxo@tradenxt.in': '__client__',
+  'cxodemo@tradenxt.in': '__client__',
   'hdfccxo@tradenxt.in': 'HDFC Bank',
   'axiscxo@tradenxt.in': 'Axis Bank',
   'bobcxo@tradenxt.in': 'Bank of Baroda',

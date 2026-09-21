@@ -59,7 +59,7 @@ export default function ClientLoginForm({ loginType, accent, accentDark, cxoMode
     if (password === DEMO_CXO_PASSWORD && emailKey in DEMO_CXO_CREDS) {
       const bu = DEMO_CXO_CREDS[emailKey]
       if (bu === '__client__') {
-        window.location.href = `${webUrl}/cxodashboard`
+        window.location.href = `${webUrl}/cxodemo`
       } else {
         window.location.href = `${webUrl}/customerdashboard?bu=${encodeURIComponent(bu)}`
       }

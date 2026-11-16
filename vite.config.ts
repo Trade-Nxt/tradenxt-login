@@ -10,6 +10,11 @@ export default defineConfig(({ mode }) => ({
         target: 'http://localhost:5000',
         changeOrigin: true,
       },
+      '/auth': {
+        target: 'http://localhost:5000',
+        changeOrigin: true,
+        rewrite: (path) => '/api/v1' + path,
+      },
     } : undefined,
   },
 }))
